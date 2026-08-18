@@ -1,0 +1,111 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Cadeia de custódia</p>
+    <h1>Operação de amostras</h1>
+    <p>Coleta, triagem e trilha auditável em um único fluxo.</p>
+  </div>
+  <button type="button" class="secondary" (click)="reload()">Atualizar</button>
+</header>
+
+@if (errors.message()) {
+  <div class="alert" role="alert">
+    <span>{{ errors.message() }}</span>
+    <button type="button" aria-label="Fechar mensagem" (click)="errors.clear()">×</button>
+  </div>
+}
+
+<section class="metrics" aria-label="Resumo operacional">
+  <article><strong>{{ samples().length }}</strong><span>Total</span></article>
+  <article><strong>{{ actionableSamples().length }}</strong><span>Aguardando triagem</span></article>
+  <article><strong>{{ rejectedCount() }}</strong><span>Rejeitadas</span></article>
+</section>
+
+<div class="workspace">
+  <section class="card">
+    <h2>Registrar coleta</h2>
+    <form [formGroup]="createForm" (ngSubmit)="createSample()">
+      <label>Ordem de serviço
+        <input formControlName="serviceOrderId" placeholder="Ex.: 1 ou OS-2026/001" />
+        @if (createForm.controls.serviceOrderId.touched && createForm.controls.serviceOrderId.hasError('required')) {
+          <small class="field-error">Informe a ordem de serviço.</small>
+        }
+        @if (createForm.controls.serviceOrderId.touched && (createForm.controls.serviceOrderId.hasError('pattern') || createForm.controls.serviceOrderId.hasError('maxlength'))) {
+          <small class="field-error">Use até 80 caracteres: letras, números, ponto, hífen, barra ou sublinhado.</small>
+        }
+      </label>
+      <label>Número do lacre <input formControlName="sealNumber" appMascaraLacre placeholder="LACRE-001" /></label>
+      <label>Produto <input formControlName="productCode" placeholder="DIESEL-S10" /></label>
+      <div class="location-capture" [attr.data-state]="locationState()" aria-live="polite">
+        <div class="location-copy">
+          <span class="location-icon" aria-hidden="true">◎</span>
+          <div>
+            <strong>Localização da coleta</strong>
+            <p>{{ locationMessage() }}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="secondary location-button"
+          [disabled]="locationState() === 'capturing'"
+          (click)="captureCurrentLocation()"
+        >
+          {{ locationState() === 'capturing' ? 'Capturando…' : locationState() === 'captured' ? 'Atualizar localização' : 'Usar localização atual' }}
+        </button>
+      </div>
+      <button type="submit" [disabled]="locationState() === 'capturing'">Salvar coleta</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Realizar triagem</h2>
+    <form [formGroup]="triageForm" (ngSubmit)="performTriage()">
+      <label>Amostra
+        <select formControlName="sampleId">
+          <option value="">Selecione</option>
+          @for (sample of actionableSamples(); track sample.id) {
+            <option [value]="sample.id">{{ sample.sealNumber }} · {{ sample.productCode }}</option>
+          }
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" formControlName="sealMatches" /> Lacre confere</label>
+      <label class="check"><input type="checkbox" formControlName="containerIntact" /> Recipiente íntegro</label>
+      <label class="check"><input type="checkbox" formControlName="sufficientVolume" /> Volume suficiente</label>
+      <label>Motivo/observação <textarea formControlName="reason" rows="3"></textarea></label>
+      <button type="submit">Concluir triagem</button>
+    </form>
+  </section>
+</div>
+
+<section class="card table-card">
+  <div class="section-heading"><h2>Amostras recentes</h2><span>Últimas 100</span></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Lacre</th><th>Produto</th><th>Status</th><th>Coletada em</th><th></th></tr></thead>
+      <tbody>
+        @for (sample of samples(); track sample.id) {
+          <tr>
+            <td><strong>{{ sample.sealNumber }}</strong><small>{{ sample.id }}</small></td>
+            <td>{{ sample.productCode }}</td>
+            <td><span class="status" [attr.data-status]="sample.status">{{ sample.status | status }}</span></td>
+            <td>{{ sample.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td><button type="button" class="link" (click)="selectSample(sample)">Ver histórico</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="empty">Nenhuma amostra registrada.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (selectedSample(); as sample) {
+  <section class="card timeline">
+    <div class="section-heading"><h2>Histórico · {{ sample.sealNumber }}</h2><button type="button" class="link" (click)="selectedSample.set(null)">Fechar</button></div>
+    @for (event of timeline(); track event.id) {
+      <article>
+        <span class="dot"></span>
+        <div><strong>{{ event.toStatus | status }}</strong><p>{{ event.eventType }} · {{ event.occurredAt | date:'dd/MM/yyyy HH:mm:ss' }}</p>@if (event.reason) { <p>{{ event.reason }}</p> }</div>
+      </article>
+    }
+  </section>
+}

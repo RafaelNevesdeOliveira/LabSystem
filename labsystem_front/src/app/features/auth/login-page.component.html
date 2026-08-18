@@ -1,0 +1,48 @@
+<main class="login-page">
+  <section class="brand-panel" aria-label="LabSystem">
+    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div>
+      <p class="eyebrow">Chain of custody platform</p>
+      <h1>Rastreabilidade que protege cada etapa.</h1>
+      <p class="brand-description">Controle operações críticas, evidências e decisões com uma trilha auditável do campo ao laboratório.</p>
+    </div>
+    <div class="brand-footer"><span></span> INSPEÇÃO · CONFORMIDADE · CONTROLE</div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="mobile-brand"><span class="brand-dot"></span> LABSYSTEM</div>
+      <p class="eyebrow">Acesso seguro</p>
+      <h2>Bem-vindo de volta</h2>
+      <p class="subtitle">Entre com suas credenciais para continuar.</p>
+
+      @if (errors.message()) {
+        <div class="login-error" role="alert">{{ errors.message() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label>E-mail corporativo
+          <input type="email" formControlName="email" autocomplete="username" placeholder="nome@empresa.com" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small>Informe um e-mail válido.</small>
+          }
+        </label>
+        <label>Senha
+          <div class="password-field">
+            <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Sua senha" />
+            <button type="button" class="show-password" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'">
+              {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small>Informe sua senha com pelo menos 8 caracteres.</small>
+          }
+        </label>
+        <button class="login-button" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Entrando…' : 'Entrar no sistema' }}
+        </button>
+      </form>
+      <p class="security-note"><span>●</span> Sessão protegida e ações auditáveis</p>
+    </div>
+  </section>
+</main>

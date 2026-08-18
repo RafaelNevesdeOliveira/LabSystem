@@ -1,0 +1,39 @@
+<div class="shell" [class.menu-open]="menuOpen()" [class.menu-closed]="!menuOpen()">
+  <aside class="sidebar" aria-label="Menu principal">
+    <div class="logo"><span class="logo-mark">L</span><div><strong>LABSYSTEM</strong><small>CHAIN OF CUSTODY</small></div></div>
+    <nav>
+      <p>OPERAÇÃO</p>
+      <a routerLink="/samples" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeOnMobile()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+        Amostras
+      </a>
+      <p>GESTÃO</p>
+      <button type="button" class="nav-placeholder" title="Disponível em breve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>
+        Laboratório <span>BREVE</span>
+      </button>
+      <button type="button" class="nav-placeholder" title="Disponível em breve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>
+        Auditoria <span>BREVE</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span><div><strong>Sistema operacional</strong><small>Ambiente seguro</small></div></div>
+  </aside>
+
+  @if (menuOpen()) { <button type="button" class="backdrop" aria-label="Fechar menu" (click)="menuOpen.set(false)"></button> }
+
+  <div class="content-area">
+    <header class="topbar">
+      <button type="button" class="menu-button" (click)="menuOpen.set(!menuOpen())" aria-label="Abrir ou fechar menu" [attr.aria-expanded]="menuOpen()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="environment"><span></span> Ambiente operacional</div>
+      <div class="user-menu">
+        <span class="avatar">{{ initials() }}</span>
+        <div><strong>{{ storage.user()?.name ?? 'Usuário' }}</strong><small>{{ storage.user()?.email }}</small></div>
+        <button type="button" (click)="logout()">Sair</button>
+      </div>
+    </header>
+    <main class="page-content"><router-outlet /></main>
+  </div>
+</div>
